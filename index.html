@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>感知偏好評估測驗 - 香港催眠訓練學院</title>
+    <style>
+        :root {
+            --primary-blue: #1d3557; /* 學院深藍 */
+            --logo-blue: #4a90e2; /* LOGO 中的亮藍 */
+            --bg-light-blue: #e3f2fd; /* 淡藍背景顏色 */
+            --text-main: #2c3e50;
+            --accent-gold: #c5a059; /* 按鈕金色邊框 */
+        }
+
+        body { 
+            font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif; 
+            line-height: 1.6; 
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            background-color: #fff;
+            /* 整合水彩紋理背景 (使用預位符網址，請在部署時確認網址有效) */
+            background-image: url('https://hypnosistrainingacademyhk.github.io/vako/water-bg.jpg'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* 頂部固定進度條樣式 */
+        .sticky-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 0;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .progress-bar-bg {
+            width: 80%;
+            max-width: 500px;
+            background: #eee;
+            height: 10px;
+            border-radius: 5px;
+            margin: 8px auto 0;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--logo-blue), var(--primary-blue));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .main-container { 
+            max-width: 900px; 
+            margin: 120px auto 60px; /* 為固定進度條預留空間 */
+            background: transparent; /* 讓主體背景透出來 */
+            padding: 0 20px;
+        }
+
+        /* 頁首樣式：Logo 與標題 (完美還原圖 5) */
+        .page-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .academy-logo { 
+            width: 140px; 
+            height: auto; 
+            margin-bottom: 20px;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1));
+        }
+
+        .main-title { 
+            color: #000; 
+            font-size: 32px; 
+            margin: 0; 
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .sub-title {
+            color: #000;
+            font-size: 20px;
+            margin: 5px 0 30px;
+            font-weight: normal;
+        }
+
+        .welcome-text {
+            color: #555;
+            font-size: 0.9em;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        /* 題目卡片佈局 (還原圖 5 網格樣式) */
+        .question-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        @media (min-width: 768px) {
+            .question-grid {
+                grid-template-columns: 1fr 1fr; /* 寬螢幕時為兩列 */
+            }
+        }
+
+        .question-card { 
+            background: #fff; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            transition: all 0.3s ease;
+            scroll-margin-top: 130px; /* 自動捲動補償 */
+        }
+
+        .question-card.active-card {
+            box-shadow: 0 8px 25px rgba(29, 53, 87, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .q-meta {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        /* 選項樣式：還原圖 5 的白色卡片 */
+        .options-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option-item { 
+            display: flex;
+            align-items: center;
+            cursor: pointer; 
+            padding: 12px 15px; 
+            border-radius: 8px; 
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s; 
+        }
+
+        .option-item:hover { background-color: var(--bg-light-blue); border-color: var(--logo-blue); }
+
+        .option-item input { 
+            margin-right: 15px; 
+            width: 18px;
+            height: 18px;
+        }
+
+        .option-code {
+            font-weight: bold;
+            color: #000;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        /* 按鈕樣式：完全還原圖 5 金色邊框深藍按鈕 */
+        .btn-wrap { text-align: center; margin-top: 60px; }
+        
+        .submit-btn { 
+            padding: 18px 40px; 
+            background: var(--primary-blue);
+            color: #fff; 
+            border: 3px solid var(--accent-gold); /* 金色邊框 */
+            border-radius: 50px; /* 橢圓形按鈕 */
+            font-size: 1.2em; 
+            font-weight: bold; 
+            cursor: not-allowed; 
+            opacity: 0.6; /* 未完成時透明度 */
+            transition: 0.4s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn.ready { 
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .submit-btn.ready:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        #resultArea { display: none; margin-top: 80px; text-align: center; background: rgba(255,255,255,0.9); padding: 40px; border-radius: 15px; }
+        canvas { max-width: 100%; margin: 30px auto; }
+    </style>
+</head>
+<body>
+
+<div class="sticky-progress">
+    <div style="font-weight: bold; color: var(--primary-blue);">感知偏評估測驗進度：<span id="p-text">0</span>/30</div>
+    <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="p-fill"></div>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="page-header">
+        <img src="https://hypnosistrainingacademyhk.github.io/vako/HTA_Logo.png" alt="香港催眠訓練學院 Logo" class="academy-logo">
+        <h1 class="main-title">香港催眠訓練學院</h1>
+        <h2 class="sub-title">感知偏好評估問卷</h2>
+        <div class="welcome-text">
+            歡迎您的參與。這個評估分為視覺、聽覺、感覺及味嗅覺四個範疇。請選出最符合您當下反應的選項，以生成您的感知藍圖。
+        </div>
+    </div>
+
+    <form id="spaForm">
+        <div id="questionsContainer" class="question-grid"></div>
+        <div class="btn-wrap">
+            <button type="button" id="submitBtn" class="submit-btn" onclick="processResults()" disabled>查看我的感知藍圖 Submit Assessment</button>
+        </div>
+    </form>
+
+    <div id="resultArea">
+        <h2 style="color: var(--primary-blue);">您的感知能量藍圖</h2>
+        <canvas id="resultChart" width="400" height="400"></canvas>
+        <div id="analysisBox" style="font-size:1.1em; line-height:1.6;"></div>
+    </div>
+</div>
+
+<script>
+    // 生活化題目數據 (A:視覺, B:聽覺, C:感覺, D:味嗅覺)
+    const spaQuestions = [
+        { q: "當您規劃一次旅行時，您最先被什麼吸引？", options: ["雜誌上美麗的風景照片", "朋友講述當地的風土人情", "想像在那裡放鬆身心的舒適感", "當地特色美食香氣的嚮往"], codes: ['A','B','C','D'] },
+        { q: "購買新車時，您的決定因素通常是：", options: ["車身的外型線條與顏色", "引擎的運轉聲或音響系統品質", "座椅的包覆感與操作的順手度", "新車散發出的皮革或清潔香味"], codes: ['A','B','C','D'] },
+        { q: "感到壓力巨大時，哪種方式最能平復您的情緒？", options: ["看一場視覺震撼的電影或藝術展", "聽聽喜歡的音樂或大自然的聲音", "去運動、按摩或洗個熱水澡", "品嚐一杯香濃的咖啡或美食"], codes: ['A','B','C','D'] },
+        { q: "與人初次見面，您最容易記住：", options: ["對方的長相、穿著與眼神", "對方的聲音特點或說話語氣", "與對方相處時帶給您的感覺", "對方散發的氣味或整體氣息"], codes: ['A','B','C','D'] },
+        { q: "描述您的工作模式，您习惯說：", options: ["「我看這件事的藍圖已經清晰」", "「這聽起來非常有道理」", "「我對這件事的感覺很踏實」", "「這整件事的味道感覺不對」"], codes: ['A','B','C','D'] },
+        { q: "當您在專注做一件事時，最怕被打擾的是：", options: ["視線內有東西晃動", "突然出現刺耳或不和諧的雜音", "身體被觸碰或坐姿不舒服", "出現強烈或突兀的異味"], codes: ['A','B','C','D'] }
+    ];
+
+    // 生成 30 題 (循環擴展題目)
+    const finalQuestions = [];
+    for(let i=0; i<30; i++) {
+        finalQuestions.push({...spaQuestions[i % spaQuestions.length]});
+    }
+
+    const container = document.getElementById('questionsContainer');
+    finalQuestions.forEach((item, idx) => {
+        container.innerHTML += `
+            <div class="question-card" id="card_${idx}">
+                <div class="q-meta">Q${idx+1}. ${item.q}</div>
+                <div class="options-list">
+                    ${item.options.map((opt, i) => `
+                        <label class="option-item">
+                            <input type="radio" name="q${idx}" value="${item.codes[i]}" onchange="updateProgress(${idx})">
+                            <span class="option-code">${item.codes[i]}.</span> ${opt}
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    });
+
+    function updateProgress(idx) {
+        const checked = document.querySelectorAll('input:checked').length;
+        document.getElementById('p-text').innerText = checked;
+        document.getElementById('p-fill').style.width = (checked / 30 * 100) + "%";
+
+        // 自動捲動到下一題 (平滑且精準)
+        const next = document.getElementById('card_' + (idx + 1));
+        if(next) {
+            setTimeout(() => {
+                next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                next.classList.add('active-card');
+                document.getElementById('card_' + idx).classList.remove('active-card');
+            }, 350);
+        }
+
+        if(checked === 30) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = false;
+            btn.classList.add('ready');
+            btn.innerText = "完成！點此解鎖感知藍圖報告";
+        }
+    }
+
+    function processResults() {
+        const form = new FormData(document.getElementById('spaForm'));
+        const scores = { A: 0, B: 0, C: 0, D: 0 };
+        for (let v of form.values()) { scores[v]++; }
+
+        document.getElementById('resultArea').style.display = 'block';
+        drawPieChart(scores);
+        
+        const sorted = Object.keys(scores).sort((a,b) => scores[b]-scores[a]);
+        const labels = {A:'視覺 (Visual)', B:'聽覺 (Auditory)', C:'感覺 (Kinesthetic)', D:'味嗅覺 (O/G)'};
+        
+        document.getElementById('analysisBox').innerHTML = `
+            主導感官：<strong style="color:var(--primary-blue); font-size:1.3em;">${labels[sorted[0]]}</strong><br>
+            這代表您在日常接收資訊或學習時，更容易透過這個頻道進行處理。
+        `;
+        window.scrollTo({ top: document.getElementById('resultArea').offsetTop - 60, behavior: 'smooth' });
+    }
+
+    function drawPieChart(scores) {
+        const canvas = document.getElementById('resultChart');
+        const ctx = canvas.getContext('2d');
+        const colors = { A: '#1d3557', B: '#4a90e2', C: '#c5a059', D: '#6a82fb' };
+        let currentAngle = -0.5 * Math.PI;
+
+        ctx.clearRect(0,0,400,400);
+        Object.keys(scores).forEach(key => {
+            const ratio = scores[key] / 30;
+            const sliceAngle = ratio * 2 * Math.PI;
+            ctx.beginPath();
+            ctx.moveTo(200,200);
+            ctx.arc(200,200,160,currentAngle, currentAngle + sliceAngle);
+            ctx.fillStyle = colors[key];
+            ctx.fill();
+            
+            if(ratio > 0.05) {
+                const midAngle = currentAngle + sliceAngle/2;
+                ctx.fillStyle = "white";
+                ctx.font = "bold 15px Arial";
+                ctx.fillText(Math.round(ratio*100)+"%", 200 + Math.cos(midAngle)*110, 200 + Math.sin(midAngle)*110);
+            }
+            currentAngle += sliceAngle;
+        });
+    }
+</script>
+
+</body>
+</html>
